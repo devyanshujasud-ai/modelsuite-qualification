@@ -12,6 +12,17 @@ const REVIEW_STATUS_CLASS = {
 const SubmissionsPage = () => {
   const [submissions, setSubmissions] = useState([]);
   const [reviewTarget, setReviewTarget] = useState(null);
+  const [sortField, setSortField] = useState(null);
+  const [sortDirection, setSortDirection] = useState('asc');
+
+  const handleSort = (field) => {
+    if (sortField === field) {
+      setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortField(field);
+      setSortDirection('asc');
+    }
+  };
 
   const loadSubmissions = async () => {
     try {
@@ -28,8 +39,57 @@ const SubmissionsPage = () => {
   const approved = submissions.filter((s) => s.reviewStatus === 'Approved').length;
   const rejected = submissions.filter((s) => s.reviewStatus === 'Rejected').length;
 
+  const sortedSubmissions = [...submissions].sort((a, b) => {
+    if (!sortField) return 0;
+
+    let aVal, bVal;
+    if (sortField === 'task') {
+      aVal = a.taskId?.title || '';
+      bVal = b.taskId?.title || '';
+    } else if (sortField === 'talent') {
+      aVal = a.talentId?.name || '';
+      bVal = b.talentId?.name || '';
+    } else if (sortField === 'submittedAt') {
+      aVal = a.createdAt || '';
+      bVal = b.createdAt || '';
+    } else {
+      aVal = a[sortField] || '';
+      bVal = b[sortField] || '';
+    }
+
+    if (typeof aVal === 'string' && typeof bVal === 'string') {
+      return sortDirection === 'asc'
+        ? aVal.localeCompare(bVal)
+        : bVal.localeCompare(aVal);
+    }
+
+    if (aVal < bVal) return sortDirection === 'asc' ? -1 : 1;
+    if (aVal > bVal) return sortDirection === 'asc' ? 1 : -1;
+    return 0;
+  });
+
   const thCls = 'text-left px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.7px] text-text-faint border-b border-border whitespace-nowrap';
   const tdCls = 'px-5 py-4 border-b border-border align-middle';
+
+  const renderHeader = (label, field, width) => {
+    const isSorted = sortField === field;
+    return (
+      <th
+        className={thCls}
+        style={{ width, cursor: 'pointer', userSelect: 'none' }}
+        onClick={() => handleSort(field)}
+      >
+        <span className="inline-flex items-center gap-1">
+          {label}
+          {isSorted && (
+            <span className="text-[10px]" style={{ opacity: 0.8 }}>
+              {sortDirection === 'asc' ? '▲' : '▼'}
+            </span>
+          )}
+        </span>
+      </th>
+    );
+  };
 
   return (
     <div className="flex min-h-screen bg-bg-dark">
@@ -77,18 +137,18 @@ const SubmissionsPage = () => {
               <table className="w-full border-collapse text-sm" style={{ tableLayout: 'fixed' }}>
                 <thead>
                   <tr className="bg-bg-surface">
-                    <th className={thCls} style={{ width: '20%' }}>Task</th>
-                    <th className={thCls} style={{ width: '15%' }}>Talent</th>
-                    <th className={thCls} style={{ width: '25%' }}>Notes</th>
+                    {renderHeader('Task', 'task', '20%')}
+                    {renderHeader('Talent', 'talent', '15%')}
+                    {renderHeader('Notes', 'notes', '25%')}
                     <th className={thCls} style={{ width: '8%' }}>File</th>
                     
-                    <th className={thCls} style={{ width: '12%' }}>Submitted</th>
-                    <th className={thCls} style={{ width: '12%' }}>Review Status</th>
+                    {renderHeader('Submitted', 'submittedAt', '12%')}
+                    {renderHeader('Review Status', 'reviewStatus', '12%')}
                     <th className={thCls} style={{ width: '8%' }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {submissions.map((sub) => (
+                  {sortedSubmissions.map((sub) => (
                     <tr key={sub._id} className="border-b border-border last:border-0 hover:bg-bg-hover transition-colors">
 
                       {/* Task */}

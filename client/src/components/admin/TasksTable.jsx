@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { deleteTask } from '../../api/tasks';
 
 /* ── SVG Action Icons ── */
@@ -42,6 +43,17 @@ const STATUS_CLASS = {
 };
 
 const TasksTable = ({ tasks, onEdit, onRefresh }) => {
+  const [sortField, setSortField] = useState(null);
+  const [sortDirection, setSortDirection] = useState('asc');
+
+  const handleSort = (field) => {
+    if (sortField === field) {
+      setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortField(field);
+      setSortDirection('asc');
+    }
+  };
 
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this task? This action cannot be undone.')) {
@@ -53,6 +65,49 @@ const TasksTable = ({ tasks, onEdit, onRefresh }) => {
     } catch {
       alert('Failed to delete task');
     }
+  };
+
+  const sortedTasks = [...tasks].sort((a, b) => {
+    if (!sortField) return 0;
+
+    let aVal, bVal;
+    if (sortField === 'assignedTo') {
+      aVal = a.assignedTo?.name || '';
+      bVal = b.assignedTo?.name || '';
+    } else {
+      aVal = a[sortField] || '';
+      bVal = b[sortField] || '';
+    }
+
+    if (typeof aVal === 'string' && typeof bVal === 'string') {
+      return sortDirection === 'asc'
+        ? aVal.localeCompare(bVal)
+        : bVal.localeCompare(aVal);
+    }
+
+    if (aVal < bVal) return sortDirection === 'asc' ? -1 : 1;
+    if (aVal > bVal) return sortDirection === 'asc' ? 1 : -1;
+    return 0;
+  });
+
+  const renderHeader = (label, field, width) => {
+    const isSorted = sortField === field;
+    return (
+      <th
+        className="table-th"
+        style={{ width, cursor: 'pointer', userSelect: 'none' }}
+        onClick={() => handleSort(field)}
+      >
+        <span className="inline-flex items-center gap-1">
+          {label}
+          {isSorted && (
+            <span className="text-[10px]" style={{ opacity: 0.8 }}>
+              {sortDirection === 'asc' ? '▲' : '▼'}
+            </span>
+          )}
+        </span>
+      </th>
+    );
   };
 
   if (tasks.length === 0) {
@@ -73,16 +128,16 @@ const TasksTable = ({ tasks, onEdit, onRefresh }) => {
       <table className="w-full border-collapse" style={{ fontSize: '13.5px', tableLayout: 'fixed' }}>
         <thead>
           <tr>
-            <th className="table-th" style={{ width: '30%' }}>Title</th>
-            <th className="table-th" style={{ width: '12%' }}>Status</th>
-            <th className="table-th" style={{ width: '18%' }}>Assigned To</th>
-            <th className="table-th" style={{ width: '14%' }}>Due Date</th>
-            <th className="table-th" style={{ width: '14%' }}>Created</th>
+            {renderHeader('Title', 'title', '30%')}
+            {renderHeader('Status', 'status', '12%')}
+            {renderHeader('Assigned To', 'assignedTo', '18%')}
+            {renderHeader('Due Date', 'dueDate', '14%')}
+            {renderHeader('Created', 'createdAt', '14%')}
             <th className="table-th" style={{ width: '12%' }}>Actions</th>
           </tr>
         </thead>
         <tbody>
-          {tasks.map((task, i) => (
+          {sortedTasks.map((task, i) => (
             <tr key={task._id}
               className="table-row table-row-animate"
               style={{ animationDelay: `${i * 0.05}s` }}>
