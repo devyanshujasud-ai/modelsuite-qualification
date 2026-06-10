@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { createTask, fetchTalents } from '../../api/tasks';
 
 const STATUS_OPTIONS = ['Open', 'Claimed', 'Submitted', 'Approved', 'Rejected'];
@@ -18,10 +18,22 @@ const CreateTaskModal = ({ onClose, onCreated }) => {
       .finally(() => setLoadingTalents(false));
   }, []);
 
+  const today = (() => {
+    const d = new Date();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  })();
+
   const handleChange = (e) => setForm((p) => ({ ...p, [e.target.name]: e.target.value }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (form.dueDate && form.dueDate < today) {
+      alert('Due date cannot be in the past');
+      return;
+    }
     try {
       const { data } = await createTask({ ...form, assignedTo: form.assignedTo || undefined });
       onCreated(data);
@@ -70,7 +82,7 @@ const CreateTaskModal = ({ onClose, onCreated }) => {
             <div className="flex flex-col gap-1.5">
               <label className={labelCls}>Due Date</label>
               
-              <input type="date" name="dueDate" value={form.dueDate} onChange={handleChange} className={inputCls} />
+              <input type="date" name="dueDate" value={form.dueDate} onChange={handleChange} min={today} className={inputCls} />
             </div>
           </div>
 
