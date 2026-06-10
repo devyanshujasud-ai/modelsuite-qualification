@@ -1,4 +1,5 @@
 const Task = require('../models/Task');
+const User = require('../models/User');
 
 // @desc  Get all tasks
 // @route GET /api/tasks
@@ -51,6 +52,24 @@ const createTask = async (req, res) => {
     }
   }
 
+  if (assignedTo) {
+    const mongoose = require('mongoose');
+    if (!mongoose.isValidObjectId(assignedTo)) {
+      return res.status(400).json({ message: 'Assigned user not found' });
+    }
+    try {
+      const assignee = await User.findById(assignedTo);
+      if (!assignee) {
+        return res.status(400).json({ message: 'Assigned user not found' });
+      }
+      if (assignee.role !== 'Talent') {
+        return res.status(400).json({ message: 'Tasks can only be assigned to Talent users' });
+      }
+    } catch (error) {
+      return res.status(500).json({ message: error.message });
+    }
+  }
+
   try {
     const task = await Task.create({
       title,
@@ -79,6 +98,24 @@ const updateTask = async (req, res) => {
     const todayStr = `${yyyy}-${mm}-${dd}`;
     if (req.body.dueDate < todayStr) {
       return res.status(400).json({ message: 'Due date cannot be in the past' });
+    }
+  }
+
+  if (req.body.assignedTo) {
+    const mongoose = require('mongoose');
+    if (!mongoose.isValidObjectId(req.body.assignedTo)) {
+      return res.status(400).json({ message: 'Assigned user not found' });
+    }
+    try {
+      const assignee = await User.findById(req.body.assignedTo);
+      if (!assignee) {
+        return res.status(400).json({ message: 'Assigned user not found' });
+      }
+      if (assignee.role !== 'Talent') {
+        return res.status(400).json({ message: 'Tasks can only be assigned to Talent users' });
+      }
+    } catch (error) {
+      return res.status(500).json({ message: error.message });
     }
   }
 
