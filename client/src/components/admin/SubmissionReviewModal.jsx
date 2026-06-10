@@ -1,4 +1,4 @@
-﻿import { reviewSubmission } from '../../api/submissions';
+import { reviewSubmission } from '../../api/submissions';
 
 const REVIEW_STATUS_CLASS = {
   Pending:  'status-badge-Submitted',
@@ -9,6 +9,10 @@ const REVIEW_STATUS_CLASS = {
 const SubmissionReviewModal = ({ submission, onClose, onReviewed }) => {
 
   const handleReview = async (status) => {
+    const action = status === 'Approved' ? 'approve' : 'reject';
+    if (!window.confirm(`Are you sure you want to ${action} this submission?`)) {
+      return;
+    }
     try {
       await reviewSubmission(submission._id, status);
       onReviewed();
