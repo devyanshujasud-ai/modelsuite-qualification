@@ -67,15 +67,15 @@ const TasksTable = ({ tasks, onEdit, onRefresh }) => {
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse" style={{ fontSize: '13.5px' }}>
+      <table className="w-full border-collapse" style={{ fontSize: '13.5px', tableLayout: 'fixed' }}>
         <thead>
           <tr>
-            <th className="table-th">Title</th>
-            <th className="table-th">Status</th>
-            <th className="table-th">Assigned To</th>
-            <th className="table-th">Due Date</th>
-            <th className="table-th">Created</th>
-            <th className="table-th">Actions</th>
+            <th className="table-th" style={{ width: '30%' }}>Title</th>
+            <th className="table-th" style={{ width: '12%' }}>Status</th>
+            <th className="table-th" style={{ width: '18%' }}>Assigned To</th>
+            <th className="table-th" style={{ width: '14%' }}>Due Date</th>
+            <th className="table-th" style={{ width: '14%' }}>Created</th>
+            <th className="table-th" style={{ width: '12%' }}>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -85,13 +85,16 @@ const TasksTable = ({ tasks, onEdit, onRefresh }) => {
               style={{ animationDelay: `${i * 0.05}s` }}>
 
               {/* Title + description */}
-              <td className="table-td" style={{ maxWidth: '260px' }}>
+              <td className="table-td" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 <span className="block font-semibold truncate"
+                  title={task.title || ''}
                   style={{ color: '#E5E2E1', fontFamily: 'Inter, sans-serif', marginBottom: '2px' }}>
                   {task.title || '—'}
                 </span>
                 {task.description && (
-                  <span className="block truncate" style={{ color: '#4B5563', fontSize: '12px', maxWidth: '240px' }}>
+                  <span className="block truncate"
+                    title={task.description || ''}
+                    style={{ color: '#4B5563', fontSize: '12px' }}>
                     {task.description}
                   </span>
                 )}
